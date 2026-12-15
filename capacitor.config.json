@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.resellerlog",
+  "appName": "Reseller Log",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
