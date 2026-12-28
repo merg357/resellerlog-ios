@@ -2,12 +2,11 @@
 
 Copy mirrors the Google Play listing record for the same app (source:
 `/home/hatch/workspace/google-play-apps/reseller-log/release/listing/listing-text.md`),
-with store wording adapted for the App Store. Pricing parity verified
-2026-12-15 from the shipped core + BUILD-RECORD: FREE (up to 25 inventory
-items, sale recording with exact per-sale profit after fee % and shipping,
-dashboard and per-platform totals, search & filters) + $0.99 `pro_unlock`
-IAP (unlimited items, CSV export of inventory & sales, printable profit
-report). Record-keeping only — no marketplace integration, no account,
+with store wording adapted for the App Store. Pricing per Jim's
+2026-12-27 ruling: **$1.99 PAID-UPFRONT, NO IAP** — every feature is
+included in the purchase price and nothing is locked (the binary is the
+2026-12-28 UNLOCKED build: entitlement pinned, paywall/billing removed).
+Record-keeping only — no marketplace integration, no account,
 no income claims anywhere.
 
 ## Identity
@@ -16,7 +15,7 @@ no income claims anywhere.
 - **Bundle ID:** com.mergifystudios.resellerlog
 - **SKU:** resellerlog-ios
 - **Categories:** Business (primary), Shopping (secondary) — Play: Business
-- **Price:** Free app + one $0.99 non-consumable IAP `pro_unlock` (StoreKit product `resellerlog_pro_unlock`, submitted with the version; paywall screenshot in the review pack). No subscriptions.
+- **Price:** $1.99 paid-upfront, no IAP. No subscriptions.
 - **Age rating:** expected 4+ (questionnaire at submission; no objectionable content — Play IARC: Everyone).
 
 ## Promotional text (170 chars)
@@ -35,18 +34,15 @@ YOUR DASHBOARD, ALWAYS CURRENT
 PRIVATE BY CONSTRUCTION
 Reseller Inventory & Profit has no internet permission at all. There is no account, no cloud, no sync and no ads — your inventory and your margins physically cannot leave your phone through the app. The only way anything leaves is an export you tap yourself.
 
-FREE
-• Up to 25 inventory items
+EVERYTHING IS INCLUDED
+• Unlimited inventory items
 • Per-sale profit recording with fee % and shipping
 • Dashboard totals and per-platform totals
 • Search and filters (by name, status or platform)
-
-PRO — $0.99, ONE TIME (no subscription, ever)
-• Unlimited inventory items
 • CSV export of your inventory and your sales
 • A printable profit report
 
-One payment. No subscription. Yours for good.
+Paid once at download. No in-app purchases, nothing held back.
 
 Built by Mergify Studios. One person, one price, no games.
 
@@ -69,6 +65,6 @@ mirrored in the iOS copy.)
 - **Sign-in required:** No.
 - **Notes:** see the app's BUILD-RECORD-IOS.md for the bridge surface and
   the iOS cuts applied to the core (promo-code entry and the cross-promo
-  card removed on iOS per the fleet ruling; the log itself is never
-  paywalled beyond the filed 25-item free cap; Pro is the $0.99
-  non-consumable `resellerlog_pro_unlock`).
+  card removed on iOS per the fleet ruling). This is the paid-upfront
+  build: every feature is included in the $1.99 purchase price, there
+  are no in-app purchases, and nothing is paywalled.

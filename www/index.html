@@ -148,17 +148,15 @@ th{color:var(--muted); font-weight:600}
 <section class="view" id="v-more">
   <h2 style="margin:6px 0 10px">More</h2>
   <div class="card">
-    <h3>Reseller Pro</h3>
-    <p class="small muted" id="prostatus">Free</p>
-    <p class="small muted" style="margin-top:6px">Free: up to 25 inventory items, dashboard totals, per-platform totals, search &amp; filters. Pro — $0.99, one time: unlimited items, CSV export of inventory &amp; sales, and a printable profit report. No subscription, ever.</p>
-    <button class="btn block" data-act="buy" id="btn-buy" style="margin-top:12px">Unlock Pro — $0.99 once</button>
-    <button class="btn ghost block" data-act="restore" style="margin-top:8px">Restore purchase</button>
+    <h3>Reseller — Full Edition</h3>
+    <p class="small muted" id="prostatus">Full edition</p>
+    <p class="small muted" style="margin-top:6px">Everything is included: unlimited inventory items, dashboard totals, per-platform totals, search &amp; filters, CSV export of inventory &amp; sales, and a printable profit report. No in-app purchases, nothing held back.</p>
   </div>
   <div class="card">
     <h3>Your data</h3>
-    <button class="btn ghost block" data-act="export-inv">Export inventory CSV (Pro)</button>
-    <button class="btn ghost block" data-act="export-sales" style="margin-top:8px">Export sales CSV (Pro)</button>
-    <button class="btn ghost block" data-act="report-open" style="margin-top:8px">Printable profit report (Pro)</button>
+    <button class="btn ghost block" data-act="export-inv">Export inventory CSV</button>
+    <button class="btn ghost block" data-act="export-sales" style="margin-top:8px">Export sales CSV</button>
+    <button class="btn ghost block" data-act="report-open" style="margin-top:8px">Printable profit report</button>
     <button class="btn ghost block" data-act="backup">Back up data (JSON)</button>
     <button class="btn ghost block" data-act="erase-open" style="margin-top:8px">Erase everything</button>
   </div>
@@ -172,10 +170,9 @@ th{color:var(--muted); font-weight:600}
 
 <div class="sheet" id="sheet-pro"><div class="scrim" data-act="sheet-close"></div><div class="panel">
   <button class="backbtn" data-act="sheet-close"><span class="chev">&#8249;</span> Close</button>
-  <h2 style="margin:4px 0 8px">That's the free limit</h2>
-  <p class="small muted" id="pro-sheet-text">Free keeps 25 inventory items. Pro — $0.99, one time — gives you unlimited items, CSV export and a printable profit report.</p>
-  <button class="btn block" data-act="buy" style="margin-top:14px">Unlock Pro — $0.99 once</button>
-  <button class="btn ghost block" data-act="sheet-close" style="margin-top:8px">Not now</button>
+  <h2 style="margin:4px 0 8px">Everything is included</h2>
+  <p class="small muted" id="pro-sheet-text">This is the full edition — unlimited items, CSV export and a printable profit report are all included. No in-app purchases, nothing held back.</p>
+  <button class="btn ghost block" data-act="sheet-close" style="margin-top:8px">Close</button>
 </div></div>
 
 <div class="sheet" id="sheet-confirm"><div class="scrim" data-act="sheet-close"></div><div class="panel">
@@ -200,7 +197,7 @@ var curView='home', editId=null, filter='all', confirmFn=null, homeScroll=0;
 function blank(){return {items:[], theme:'dark'}}
 function load(){ try{var o=JSON.parse(localStorage.getItem(LS)); if(o&&Array.isArray(o.items)) return o;}catch(e){} return blank(); }
 function save(){ try{localStorage.setItem(LS, JSON.stringify(S));}catch(e){} }
-function isPro(){ return localStorage.getItem(LSP)==='1'; }
+function isPro(){return true}
 function proSrc(){ return localStorage.getItem(LSPS)||''; }
 function setPro(on,src){ if(on){localStorage.setItem(LSP,'1'); localStorage.setItem(LSPS,src||'purchase');} else {localStorage.removeItem(LSP); localStorage.removeItem(LSPS);} }
 function $(id){return document.getElementById(id)}
@@ -270,7 +267,7 @@ function render(){
   var rows=PLATFORMS.filter(function(p){return t.byPlat[p].sold>0}).map(function(p){var b=t.byPlat[p];
     return '<div style="display:flex;justify-content:space-between;padding:4px 0"><span>'+esc(p)+'</span><span>'+b.sold+' sold · '+fmtC(b.gross)+' · <b class="'+(b.profit<0?'profit-neg':'profit-pos')+'">'+fmtC(b.profit)+'</b></span></div>';}).join('');
   $('plat-totals').innerHTML = rows || 'No sales yet.';
-  $('freecount').textContent = isPro() ? 'Pro — unlimited items.' : (S.items.length+' of '+FREE_CAP+' free items used.');
+  $('freecount').textContent = S.items.length+' item'+(S.items.length===1?'':'s')+' — no limit, everything is included.';
   var q=($('search').value||'').trim().toLowerCase();
   var list=S.items.filter(function(it){
     if(filter==='listed'&&it.status!=='listed') return false;
@@ -285,7 +282,7 @@ function render(){
     return '<button class="item" data-edit="'+esc(it.id)+'"><div style="flex:1"><div class="nm">'+esc(it.name)+'</div><div class="meta">'+esc(it.platform)+' · cost '+fmtC(it.costC)+(it.source?' · '+esc(it.source):'')+'</div></div><div style="text-align:right">'+right+'</div></button>';
   }).join('') : '<p class="muted small" style="padding:12px 2px">No items match. Add your first item above.</p>';
 }
-function renderMore(){ $('prostatus').textContent = isPro() ? 'Pro — purchased' : 'Free'; $('btn-buy').style.display = isPro()?'none':'flex'; }
+function renderMore(){ $('prostatus').textContent = 'Full edition — everything included'; }
 
 /* Ratings gate (fleet standard, REVIEW-GATE-STANDARD.md): fires from a
    success moment only, after the 3rd completed core action, at most once
@@ -321,13 +318,7 @@ const XP = {
 XP.init();
 window.__onReviewResult = window.__onReviewResult || function(){};
 
-window.__onBilling=function(json){
-  try{ var st=JSON.parse(json);
-    if(st && st.owned){ setPro(true,'purchase'); render(); renderMore(); }
-  }catch(e){}
-};
-function billingBuy(){ try{ BillingBridge.buy(); }catch(e){ toast('Purchases are handled by the App Store on your device.'); } }
-function billingRestore(){ try{ BillingBridge.restore(); }catch(e){ toast('Restore is handled by the App Store on your device.'); } }
+window.__onBilling=function(){};
 
 function csvCell(v){ v=String(v==null?'':v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
 function inventoryCSV(){
@@ -346,7 +337,7 @@ function downloadText(name, content){
   var blob=new Blob([content],{type:'text/plain'}); var a=document.createElement('a');
   a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
 }
-function gatePro(msg){ if(isPro()) return true; $('pro-sheet-text').textContent=msg||'This is a Pro feature. Pro — $0.99, one time — gives you unlimited items, CSV export and a printable profit report.'; openSheet('sheet-pro'); return false; }
+function gatePro(msg){ return true; }
 
 function renderReport(){
   var t=totals();
@@ -378,7 +369,6 @@ function saveEdit(){
   if(!name){ err.textContent='Give the item a name.'; err.classList.add('on'); return; }
   if(costC===null){ err.textContent='Enter the cost as dollars, e.g. 12.50.'; err.classList.add('on'); return; }
   if(listC===null){ err.textContent='Enter the list price as dollars, e.g. 29.99.'; err.classList.add('on'); return; }
-  if(!editId && !isPro() && S.items.length>=FREE_CAP){ openSheet('sheet-pro'); return; }
   if(editId){
     var it=S.items.find(function(x){return x.id===editId});
     it.name=name; it.platform=$('f-platform').value; it.source=$('f-source').value.trim();
@@ -432,7 +422,7 @@ document.addEventListener('click', function(e){
   if(chip){ filter=chip.getAttribute('data-filter'); document.querySelectorAll('#filter-chips .chip').forEach(function(c){c.classList.toggle('on', c===chip)}); render(); return; }
   var b=e.target.closest?e.target.closest('[data-act]'):null; if(!b) return;
   var act=b.getAttribute('data-act');
-  if(act==='add-open'){ if(!isPro()&&S.items.length>=FREE_CAP){ openSheet('sheet-pro'); return; } openEdit(null); }
+  if(act==='add-open'){ openEdit(null); }
   else if(act==='back-home') go('home');
   else if(act==='back-edit') go('edit');
   else if(act==='back-more') go('more');
@@ -441,17 +431,15 @@ document.addEventListener('click', function(e){
     $('confirm-title').textContent='Delete this item?'; $('confirm-text').textContent='The item and any sale on it will be removed from this phone.'; openSheet('sheet-confirm'); }
   else if(act==='sale-open') openSale();
   else if(act==='sale-save') saveSale();
-  else if(act==='buy'){ closeSheets(); billingBuy(); }
-  else if(act==='restore') billingRestore();
   else if(act==='sheet-close') closeSheets();
   else if(act==='confirm-yes'){ if(confirmFn) confirmFn(); confirmFn=null; }
-  else if(act==='export-inv'){ if(gatePro('Inventory CSV export is a Pro feature. Pro — $0.99, one time — also unlocks unlimited items and the printable profit report.')) downloadText('reseller-inventory.csv', inventoryCSV()); }
-  else if(act==='export-sales'){ if(gatePro('Sales CSV export is a Pro feature. Pro — $0.99, one time — also unlocks unlimited items and the printable profit report.')) downloadText('reseller-sales.csv', salesCSV()); }
-  else if(act==='report-open'){ if(gatePro('The printable profit report is a Pro feature. Pro — $0.99, one time — also unlocks unlimited items and CSV export.')) go('report'); }
+  else if(act==='export-inv'){ downloadText('reseller-inventory.csv', inventoryCSV()); }
+  else if(act==='export-sales'){ downloadText('reseller-sales.csv', salesCSV()); }
+  else if(act==='report-open'){ go('report'); }
   else if(act==='report-print'){ window.print(); }
   else if(act==='backup'){ downloadText('reseller-backup.json', JSON.stringify({app:'resellerlog', v:1, proSrc:null, items:S.items}, null, 2)); }
   else if(act==='erase-open'){ confirmFn=function(){ S=blank(); save(); setPro(false); closeSheets(); go('home'); toast('Everything erased'); };
-    $('confirm-title').textContent='Erase everything?'; $('confirm-text').textContent='All items, sales and Pro state on this phone will be deleted. This cannot be undone.'; openSheet('sheet-confirm'); }
+    $('confirm-title').textContent='Erase everything?'; $('confirm-text').textContent='All items and sales on this phone will be deleted. This cannot be undone.'; openSheet('sheet-confirm'); }
 });
 $('search').addEventListener('input', render);
 ['s-sold','s-fee','s-ship'].forEach(function(id){ $(id).addEventListener('input', updateSalePreview); });
